@@ -1,0 +1,58 @@
+[build-system]
+requires = ["scikit-build-core>=0.10", "pybind11>=2.11"]
+build-backend = "scikit_build_core.build"
+
+[project]
+name = "edge-accel-sdk"
+version = "0.1.0"
+description = "Modular edge AI / neuromorphic accelerator SDK demo: PyTorch -> int8 -> simulated NPU"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = ["numpy>=1.24", "torch>=2.1"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Programming Language :: C",
+  "Programming Language :: C++",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=7.4", "ruff>=0.6", "mypy>=1.10"]
+
+[tool.scikit-build]
+minimum-version = "build-system.requires"
+cmake.version = ">=3.20"
+cmake.build-type = "Release"
+wheel.packages = ["python/edge_accel_sdk"]
+build-dir = "build/{wheel_tag}"
+
+[tool.scikit-build.cmake.define]
+EDGE_ACCEL_BUILD_TESTS = "OFF"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+
+[tool.ruff]
+line-length = 110
+target-version = "py310"
+src = ["python", "tests", "examples"]
+
+[tool.ruff.format]
+exclude = ["*.md"]
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "B", "UP", "N", "SIM", "RUF", "PT", "C4", "PL"]
+ignore = ["PLR0913", "PLR2004"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["PLR2004", "PLR0917"]
+
+[tool.mypy]
+strict = true
+python_version = "3.10"
+mypy_path = "python"
+files = ["python/edge_accel_sdk", "tests", "examples"]
+warn_unreachable = true
+untyped_calls_exclude = ["torch"]
